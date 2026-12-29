@@ -1952,7 +1952,8 @@ T7.more=[bath,shop,camp,deliver];
 /* ---------- 모든 챕터의 귀찮은 심부름 구역 ---------- */
 // 할 일 하나: [좌표들], E 안내, 할 일 이름, 횟수(음수면 그 초만큼 기다리기), 누를 때마다 하는 말
 const J=(at,text,todo,n,...say)=>({at:Array.isArray(at[0])?at:[at],text,todo,n,say});
-const errand=({name,jobs,exit,more,signs=[],desk,wall,...o})=>({lose:'붙잡혔다. 심부름은 처음부터 다시다…',...o,name,items:{},
+const errand=({name,jobs,exit,more,signs=[],desk,wall,many,...o})=>(many||jobs.forEach(j=>{j.n=Math.min(j.n,1)}),{ // many 가 아니면 누르는 일은 한 번에 끝난다 (기다리기 n<0 은 그대로)
+  lose:'붙잡혔다. 심부름은 처음부터 다시다…',...o,name,items:{},
   build(){blocks([...more,[exit[0],exit[1],2,1,'a']])},
   setup(h){h.s=0;h.k=0;h.got=[];h.using=false},
   spots:h=>{const j=jobs[h.s];return j?j.at.map(([x,y],i)=>({x,y,text:j.text,done:!!h.got[i],pad:j.pad})):[]},
@@ -1974,7 +1975,7 @@ const errand=({name,jobs,exit,more,signs=[],desk,wall,...o})=>({lose:'붙잡혔�
     if(c==='#'){B(x,y,T,T,wall);B(x,y,T,3,'rgba(255,255,255,.2)');return true}}});
 
 /* 챕터 1: 정문이 잠겨 있어서 외출증이 필요하다 */
-STAGES['-11']=errand({name:'외출증',start:[2.5,17.5],exit:[29,18],colors:['#b4a88c','#ab9f83','#5a4a3a'],desk:'#8a6a44',wall:'#6a5a4a',dark:.4,
+STAGES['-11']=errand({name:'외출증',start:[2.5,17.5],exit:[29,18],colors:['#b4a88c','#ab9f83','#5a4a3a'],desk:'#8a6a44',wall:'#6a5a4a',dark:.4,many:true,
   more:[[9,4,1,10],[20,6,1,10],[3,5,4,2,'D'],[3,11,4,2,'D'],[13,7,4,2,'D'],[13,13,4,2,'D'],[23,5,5,2,'D'],[23,11,5,2,'D']],
   signs:[['서류함',2.5,2],['담임 자리',5,9.5],['학년부',15,6.5],['교장 책상',29,2],['복사기',15,2],['경비실',27,16]],
   people:()=>[mk('교감',[[11.5,2.5],[11.5,16.5],[18.5,16.5],[18.5,2.5]],1.9),mk('학주',[[22.5,8.5],[29.5,8.5],[29.5,14.5],[22.5,14.5]],2),...D.extra>0?[mk('당직',[[7.5,8.5],[2.5,8.5]],2)]:[]],
