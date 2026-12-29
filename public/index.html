@@ -795,8 +795,8 @@ function update(dt){
   else if((here==='G'||here==='E')&&mode==='snack'&&floor&&snack){if(!say)say={text:'삼각김밥부터 먹어야 해!',t:1.5,at:me}}
   else if(here==='G')end(true);
   else if(here==='E'){
-    // 민수가 가까이 있어야 같이 탄다
-    save={pal:pal.mode==='follow'&&dist(me,pal)<5?'follow':'caught',baitUsed,slip:Math.min(3,slip+1),snack:snacks,spot:spotted};
+    // 미끼로 쓰지 않았다면 뒤처져 있어도 같이 탄다
+    save={pal:pal.mode==='bait'||pal.mode==='caught'?'caught':'follow',baitUsed,slip:Math.min(3,slip+1),snack:snacks,spot:spotted};
     if(floor===2)askFloor();else ride(floor-1);
   }
 }
