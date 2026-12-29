@@ -1221,7 +1221,7 @@ addEventListener('keydown',e=>{
   if(km[e.code]){if(km[e.code]==='run')setRun(true);else keys[km[e.code]]=true;e.preventDefault()}
   if(e.code==='KeyF'&&state==='play'){e.preventDefault();hangUp();return}
   if(e.code==='KeyE'&&state==='play'&&near()){e.preventDefault();if(!e.repeat)act=true;return}
-  if(e.code==='KeyE'||e.code==='Space'){e.preventDefault();state==='play'?bait():!e.repeat&&state!=='dice'&&state!=='choice'&&go()}
+  if(e.code==='KeyE'||e.code==='Space'){e.preventDefault();state==='play'?(e.code==='Space'||floor===-1||floor===-10)&&bait():!e.repeat&&state!=='dice'&&state!=='choice'&&go()}
   if(e.code==='KeyQ'&&!e.repeat)toss();
   if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat)setPause(!paused);
 });
