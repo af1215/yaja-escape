@@ -246,9 +246,9 @@ let prankA='',prankB='';
 function prank(a,b){prankA=a;prankB=b;gag=3.2;letGo();setRun(false);$('prankt').textContent=a;$('prank').hidden=false}
 function unprank(){gag=0;fooled={};dodge=0;$('prank').hidden=true;$('resume').style.transform='';$('resume').textContent='계속하기'}
 const bark=(t,k)=>{const set=M.fool?FOOL:BARK;t.bark=set[k][Math.random()*set[k].length|0];t.barkT=1.6};
-const ACH=[['friend','의리','민수와 함께 탈출'],['ghost','유령','한 번도 안 걸리고 탈출'],['snack','간식왕','간식 4개 이상 먹고 탈출'],['bare','맨발 투혼','하드 이상 클리어'],['legend','전설','불가능 클리어'],['park','박종 돌파','지하에서 탈출'],['sort','우수 근로학생','지하실 상자 분류 완료'],['star','별 보는 밤','옥상에서 별 관측'],['home','몰래 외출','챕터 2 탈출'],['store','단골','번외편 매점 성공'],['pc','뒷문의 달인','PC방 탈출'],['trip','라면 배달왕','수학여행의 밤 성공'],['hagwon','프로 땡땡이','학원 탈출'],['exam','시험 전날','최종장 클리어'],['rpg','우람한 졸업','번외편 RPG-7 클리어']];
+const ACH=[['hush','숨소리도 안 냈다','서고에서 한 번도 안 들키고 탈출'],['chase','술래잡기 챔피언','종이에게 한 번도 안 맞고 탈출'],['bag','비밀 금고','드링크 든 서류가방을 균열에 맡기기'],['friend','의리','민수와 함께 탈출'],['ghost','유령','한 번도 안 걸리고 탈출'],['snack','간식왕','간식 4개 이상 먹고 탈출'],['bare','맨발 투혼','하드 이상 클리어'],['legend','전설','불가능 클리어'],['park','박종 돌파','지하에서 탈출'],['sort','우수 근로학생','지하실 상자 분류 완료'],['star','별 보는 밤','옥상에서 별 관측'],['home','몰래 외출','챕터 2 탈출'],['store','단골','번외편 매점 성공'],['pc','뒷문의 달인','PC방 탈출'],['trip','라면 배달왕','수학여행의 밤 성공'],['hagwon','프로 땡땡이','학원 탈출'],['exam','시험 전날','최종장 클리어'],['rpg','우람한 졸업','번외편 RPG-7 클리어']];
 let outs=0,inv=0,frags=0,flash=0,pa=0,took=[],cloned=false;
-let noise=0,chaseT=0,beam=null;
+let noise=0,chaseT=0,beam=null,heard=false,beatT=0,pulse=0;
 const newPj=()=>floor===0&&!oldp();
 const fname=f=>f<=-6?STAGES[f].name:f===-5?'매점':f===-4?'길거리':f===-3?'우리 집':f===-1?'지하실':f===-2?'교장실':f?f+'층':'B1';
 const got=()=>{try{return JSON.parse(localStorage.getItem('yaja-ach'))||[]}catch(e){return[]}};
@@ -430,7 +430,8 @@ function bagButton(){
 function bagRift(){
   const kept=bagStore();
   if(loot.bag){if(kept){$('riftmsg').textContent='균열에는 가방이 이미 하나 들어 있어요.';return}
-    setBag({drink:loot.drink});loot.bag=false;loot.drink=false;$('riftmsg').textContent='서류가방을 균열에 맡겼어요. 다음 판에서도 꺼낼 수 있어요.'}
+    const prize=loot.drink&&!tainted&&D.fill&&!got().includes('bag');if(prize)try{localStorage.setItem('yaja-ach',JSON.stringify([...got(),'bag']))}catch(e){}
+    setBag({drink:loot.drink});loot.bag=false;loot.drink=false;$('riftmsg').textContent='서류가방을 균열에 맡겼어요. 다음 판에서도 꺼낼 수 있어요.'+(prize?' 새 업적: 비밀 금고':'')}
   else if(kept){loot.bag=true;loot.drink=loot.drink||kept.drink;setBag(null);$('riftmsg').textContent='서류가방을 꺼냈어요.'+(kept.drink?' 드링크가 그대로 있어요.':'')}
   const c=ckpt();if(c){c.loot={...newLoot(),...c.loot,bag:loot.bag,drink:loot.drink};if(loot.bag)c.loot.bagF=0;memCk=c;try{localStorage.setItem('yaja-save',JSON.stringify(c))}catch(e){}}
   sfx('secret');bagButton();
@@ -472,7 +473,7 @@ const mk=(name,pts,sp)=>({name,pts:pts.map(([x,y])=>({x,y})),x:pts[0][0],y:pts[0
 function load(f,door){
   resetPhone();
   after=null;atm=null;$('atm').hidden=true;
-  floor=f;noise=0;chaseT=0;beam=null;pa=f>0&&f<5&&Math.random()<.5?12+Math.random()*20:0;stage='office';carry=null;sorted=0;boxes=[];sortS=null;called=false;if(f===0)stage=oldp()?'office':'lib';build(f);fear=0;ghost=null;ghostT=5+Math.random()*4;scare=0;whisperT=0;found=false;rfound=false;onRift=false;hasKey=false;trail=[];meter=0;say=null;
+  floor=f;noise=0;chaseT=0;beam=null;heard=false;pulse=0;pa=f>0&&f<5&&Math.random()<.5?12+Math.random()*20:0;stage='office';carry=null;sorted=0;boxes=[];sortS=null;called=false;if(f===0)stage=oldp()?'office':'lib';build(f);fear=0;ghost=null;ghostT=5+Math.random()*4;scare=0;whisperT=0;found=false;rfound=false;onRift=false;hasKey=false;trail=[];meter=0;say=null;
   const left=f===0||arriveLeft(f);outs=0;inv=0;frags=0;flash=0;took=[];cloned=false;
   const p=f===5?{x:3.5,y:17.5}:{x:left?1.5:30.5,y:9.5};
   me={...p,a:left?0:Math.PI};
@@ -777,7 +778,7 @@ function end(win,why){
     if(M.fool)$('title').textContent='야자 1시간 연장! …뻥';
     if(tainted)$('msg').textContent+=' (모드·수정자 플레이는 기록과 업적에서 빠져요)';
     if(D.fill&&!tainted){const pts=(spotted===0?2:spotted<3?1:0)+(time<150?2:time<240?1:0)+(snacks>=4?1:0);
-      const have=got(),ok={friend:withPal,ghost:spotted===0,snack:snacks>=4,bare:['hard','extreme','hell'].includes(diff),legend:diff==='hell',park:floor===0};
+      const have=got(),ok={friend:withPal,ghost:spotted===0,snack:snacks>=4,bare:['hard','extreme','hell'].includes(diff),legend:diff==='hell',park:floor===0,hush:floor===0&&!oldp()&&!heard,chase:floor===0&&!oldp()&&outs===0};
       const news=ACH.filter(a=>ok[a[0]]&&!have.includes(a[0]));
       try{localStorage.setItem('yaja-ach',JSON.stringify([...have,...news.map(a=>a[0])]))}catch(e){}
       $('msg').textContent+=' 등급 '+(pts>=5?'S':pts>=4?'A':pts>=2?'B':'C')+' (걸림 '+spotted+'번, 간식 '+snacks+'개)'+(news.length?' 새 업적: '+news.map(a=>a[1]).join(', '):'')}
@@ -819,7 +820,7 @@ function blindAI(t,dt,moving,running){
   if(t.hold>0){t.hold-=dt;return}
   if(!inLocker&&D.fill&&noise&&dist(t,me)<noise){
     if(t.mode!=='chase'){t.bark=running?'거기구나!':'…발소리.';t.barkT=1.2;sfx(running?'alert':'huh')}
-    hear(t,me,running)}
+    heard=true;hear(t,me,running)}
   const hunt=t.mode==='chase'||t.mode==='look';
   const goal=hunt?t.goal:t.pts[t.i];
   walk(t,goal,(t.mode==='chase'?(t.fast?Math.min(4.3+frags*.15,4.9):3):t.mode==='look'?3.2:1.9+frags*.12)/D.spd*Math.max(.85,Math.min(D.spd,1.1)),dt);
@@ -830,6 +831,13 @@ function blindAI(t,dt,moving,running){
   t.check=Math.max(0,(t.check||0)-dt);
   if(inLocker){if(D.fill&&!M.god&&!t.check&&dist(t,me)<1.7){t.check=9;t.mode='chase';startRhythm(t)}}
   else if(D.fill&&!M.god&&dist(t,me)<.8)out(t);
+}
+// 종이가 가까울수록 심장이 빨리 뛴다
+function heartbeat(dt){
+  pulse=Math.max(0,pulse-dt*3);
+  const d=Math.min(99,...teachers.filter(t=>t.pj).map(t=>dist(t,me)));
+  if(d>9){beatT=0;return}
+  if((beatT-=dt)<=0){beatT=.32+d*.09;pulse=Math.max(.25,1-d/10);tone(68,.09,'sine',.1+pulse*.14,42);tone(58,.08,'sine',.07+pulse*.1,38,.13)}
 }
 // 2부: 추격전. 아래 복도 → 가운데 → 위, 끝의 셔터까지
 function buildChase(){
@@ -973,6 +981,7 @@ function update(dt){
       if(D.fill&&!M.god&&!hidden&&dist(t,me)<.7){end(false,'마네킹에게 붙잡혔어요.');return}continue}
     if(t.boss&&t.mode!=='bait'){t.mode='chase';if(!hidden)t.goal={x:me.x,y:me.y};walk(t,t.goal,2.7,dt);
       if(D.fill&&!M.god&&!hidden&&dist(t,me)<.7){end(false,'교장 선생님한테 잡혔어요.');return}continue}
+    if(newPj()&&t===teachers[0])heartbeat(dt);
     if(t.blind){blindAI(t,dt,moving,running);if(state!=='play')return;continue}
     if(t.chaser){const n=teachers;chaseAI(t,dt);if(state!=='play'||teachers!==n)return;continue}
     if(t.pj&&t.mode!=='bait'){
@@ -1422,6 +1431,7 @@ function draw(dt,now){
   sweepBubbles();
   const danger=teachers.some(t=>t.mode==='chase')?.55:meter*.45;
   if(danger>.02){const gr=g.createRadialGradient(VW/2,VH/2,VH*.3,VW/2,VH/2,VW*.7);gr.addColorStop(0,'rgba(255,40,30,0)');gr.addColorStop(1,`rgba(255,40,30,${danger})`);g.fillStyle=gr;g.fillRect(0,0,VW,VH)}
+  if(floor===0&&pulse>0){const vg=g.createRadialGradient(VW/2,VH/2,VH*.35,VW/2,VH/2,VW*.62);vg.addColorStop(0,'rgba(160,0,0,0)');vg.addColorStop(1,`rgba(160,0,0,${pulse*.55})`);g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle=vg;g.fillRect(0,0,VW,VH);g.restore()}
   if(flash>0){P(0,0,VW,VH,`rgba(255,255,255,${flash*1.6})`);flash-=dt}
   if(event){g.textAlign='left';label(EVENTS[event][0],30,VH-12,'#ffd866',9)}
   if(M.fool&&state==='play'&&foolT%20>17)label('만우절!',VW/2,VH/2,'#ff9fd0',24);
