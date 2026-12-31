@@ -460,7 +460,7 @@ function walk(e,goal,sp,dt){
   const s=Math.min(sp*D.spd*dt,d);e.a=Math.atan2(dy,dx);move(e,dx/d*s,dy/d*s);
 }
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function ray(x,y,a,max){let d=0;for(;d<max;d+=.15){const i=x+Math.cos(a)*d|0,j=y+Math.sin(a)*d|0;if(map[j]?.[i]==='#'||map[j]?.[i]==='H'||map[j]?.[i]===undefined)break}return d}
+function ray(x,y,a,max){let d=0;for(;d<max;d+=.15){const i=x+Math.cos(a)*d|0,j=y+Math.sin(a)*d|0;if(map[j]?.[i]==='#'||map[j]?.[i]==='H'||map[j]?.[i]==='B'||map[j]?.[i]===undefined)break}return d}
 function sees(t,e){
   const d=dist(t,e);if(!D.fill||d>range())return false;
   const da=Math.atan2(Math.sin(Math.atan2(e.y-t.y,e.x-t.x)-t.a),Math.cos(Math.atan2(e.y-t.y,e.x-t.x)-t.a));
@@ -740,9 +740,9 @@ function ride(f){
       const down=()=>{C(0,0,200,150,'#07090f');for(let x=20;x<200;x+=50)C(x,20,14,130,'#1a1f2c');guy(40,145,2,ME,'shock')};
       if(!oldp())return play([['','지하 1층. 끝없이 늘어선 낡은 서고.',down],
         ['박종','…누구냐.',()=>{C(0,0,200,150,'#0a0610');guy(100,185,4.6,PARK,'angry',1)}],
-        ['','쨍그랑! 박종이 책장에 부딪혀 안경이 깨졌다.',()=>{C(0,0,200,150,'#0a0610');guy(100,185,4.6,PARK,'shock');for(let i=0;i<14;i++){const a=i*.45,r=20+((performance.now()/12+i*13)%60);C(100+Math.cos(a)*r,66+Math.sin(a)*r*.6,3,3,'#cfe8ff')}}],
-        ['박종','안 보여도… 다 들린다.',()=>{C(0,0,200,150,'#200a10');guy(100,175,3.8,PARK,'angry',1)}],
-        ['','뛰면 멀리서도 들려. 걸으면 가까이서만, 멈추면 안 들려. 조각 3개를 모아.',()=>{C(0,0,200,150,'#07090f');guy(100,120,2,ME)}]]);
+        ['','쩌적! 박종이 책장에 부딪혀 안경에 금이 갔다.',()=>{C(0,0,200,150,'#0a0610');guy(100,185,4.6,PARK,'shock');for(let i=0;i<14;i++){const a=i*.45,r=20+((performance.now()/12+i*13)%60);C(100+Math.cos(a)*r,66+Math.sin(a)*r*.6,3,3,'#cfe8ff')}}],
+        ['박종','코앞은 보인다. 그리고… 다 들린다.',()=>{C(0,0,200,150,'#200a10');guy(100,175,3.8,PARK,'angry',1)}],
+        ['','불빛 안에 들어가면 보여. 뛰면 들리고, 멈추면 안 들려. 책장 뒤로 다니며 조각 3개를 모아.',()=>{C(0,0,200,150,'#07090f');guy(100,120,2,ME)}]]);
       play([['','지하 1층. 지도에 없는 층이다.',()=>{C(0,0,200,150,'#07090f');for(let x=20;x<200;x+=50)C(x,20,14,130,'#1a1f2c');guy(40,145,2,ME,'shock')}],
         ['박종','(안경 번쩍) …여기까지 내려온 학생은 오랜만이군.',()=>{C(0,0,200,150,'#0a0610');guy(100,185,4.6,PARK,'angry',1);if((performance.now()/600|0)%3===0){C(73,56,23,20,'#fff');C(105,56,23,20,'#fff')}}],
         ['박종','기회는 세 번. 3아웃이면 즉사다.',()=>{C(0,0,200,150,'#200a10');guy(100,175,3.8,PARK,'angry',1)}],
@@ -804,7 +804,7 @@ function retry(){
   ride(floor);
 }
 // ---- 종이(박종) 리메이크 ----
-// 1부: 안경이 깨져 앞을 못 본다. 소리로만 찾는다
+// 1부: 안경에 금이 가 앞쪽만 본다. 나머지는 소리로 찾는다
 function buildStacks(){
   for(const x of[4,10,16,22])for(const y of[2,8,14])rect(x,y,4,1,'B'),rect(x,y+3,4,1,'B');
   rect(14,9,1,2,'B');rect(21,8,1,4,'B');
@@ -817,6 +817,10 @@ function hear(t,q,fast){t.goal={x:(q.x|0)+.5,y:(q.y|0)+.5};t.mode='chase';t.fast
 function blindAI(t,dt,moving,running){
   noise=moving?(running?7:2):0;
   const inLocker=tile(me)==='L';
+  if(!inLocker&&inv<=0&&sees(t,me)){
+    if(!t.saw){t.saw=true;t.bark='보인다!';t.barkT=1.2;sfx('alert');shake=6}
+    heard=true;t.hold=0;hear(t,me,true)}
+  else t.saw=false;
   if(t.hold>0){t.hold-=dt;return}
   if(!inLocker&&D.fill&&noise&&dist(t,me)<noise){
     if(t.mode!=='chase'){t.bark=running?'거기구나!':'…발소리.';t.barkT=1.2;sfx(running?'alert':'huh')}
@@ -1377,12 +1381,12 @@ function draw(dt,now){
   glow(dg,me.x*T-ox,me.y*T-oy,M.black?36:mode==='horror'?42+Math.sin(now/90)*3+(Math.random()<.04?-18:0):62,.95);glow(dg,pal.x*T-ox,pal.y*T-oy,28,.6);
   if(cat)glow(dg,cat.x*T-ox,cat.y*T-oy,18,.6);
   if(floor===-6&&!part&&dist(me,GW)<3.5)glow(dg,GW.x*T-ox,GW.y*T-oy,30,.85);
-  for(const t of teachers){glow(dg,t.x*T-ox,t.y*T-oy,24,.8);if(t.mq||t.hq||t.blind){glow(dg,t.x*T-ox,t.y*T-oy,48,.9);continue}dg.save();cone(dg,t,ox,oy);dg.clip();glow(dg,t.x*T-ox,t.y*T-oy,range()*18,1);dg.restore()}
+  for(const t of teachers){glow(dg,t.x*T-ox,t.y*T-oy,24,.8);if(t.mq||t.hq){glow(dg,t.x*T-ox,t.y*T-oy,48,.9);continue}dg.save();cone(dg,t,ox,oy);dg.clip();glow(dg,t.x*T-ox,t.y*T-oy,range()*18,1);dg.restore()}
   if(mode!=='horror')for(let i=1;i<W;i+=3)if(floor>1||(floor===1&&i<23))glow(dg,i*T+8-ox,22-oy,34,.45);
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=map[j][i];if(c==='E'||c==='G'||(c==='K'&&found)||(c==='R'&&rfound)||c==='F'||c==='Z'||c==='U'||c==='O'||(c==='N'&&(found||floor<0)))glow(dg,i*T+8-ox,j*T+8-oy,26,.7)}
   g.setTransform(S,0,0,S,sx*S,sy*S);g.drawImage(dark,0,0);
   g.translate(-ox,-oy);
-  for(const t of teachers){if(t.mq||t.hq||t.blind||t.daze>0)continue;const red=t.mode==='chase',x=t.x*T,y=t.y*T,gr=g.createRadialGradient(x,y,4,x,y,90);
+  for(const t of teachers){if(t.mq||t.hq||t.daze>0)continue;const red=t.mode==='chase',x=t.x*T,y=t.y*T,gr=g.createRadialGradient(x,y,4,x,y,90);
     gr.addColorStop(0,red?'rgba(255,70,50,.5)':'rgba(255,224,130,.34)');gr.addColorStop(1,red?'rgba(255,70,50,.08)':'rgba(255,224,130,.04)');
     cone(g,t,0,0);g.fillStyle=gr;g.fill()}
   if(floor<=-6&&run4?.cams)paintCams();
