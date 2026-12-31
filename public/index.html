@@ -156,7 +156,7 @@ canvas#c{transition:transform .4s}
 @media (prefers-reduced-motion:reduce){#die.roll{animation:none}.doors i{transition:none}}
 </style>
 <main>
-<header><h1>야자 탈출</h1><span><button id="goalbtn" aria-pressed="false" title="Tab">🎯 목표</button> <button id="pause" aria-pressed="false">일시정지</button> <button id="mute" aria-pressed="false">소리 켜짐</button></span></header>
+<header><h1>야자 탈출</h1><span><button id="goalbtn" aria-pressed="false" title="누르는 동안 보기 (Tab)">🎯 목표</button> <button id="pause" aria-pressed="false">일시정지</button> <button id="mute" aria-pressed="false">소리 켜짐</button></span></header>
 <div class="stage">
 <canvas id="c" width="768" height="480" aria-label="게임 화면"></canvas>
 <div id="bubbles" aria-live="polite"></div>
@@ -235,7 +235,7 @@ canvas#c{transition:transform .4s}
 <div id="stick" aria-label="이동 조이스틱"><div id="knob"></div></div>
 <div class="acts"><button id="bait">미끼<br>던지기</button><button id="shut" hidden>문<br>닫기</button><button id="use" hidden>조사<br>(E)</button><button id="slip">슬리퍼</button><button id="run" aria-pressed="false">달리기</button></div>
 </div>
-<p>키보드: 방향키·WASD 이동, Shift 달리기, E 조사·말 걸기, 스페이스 미끼, Q 슬리퍼, Tab 목표 보기, P·Esc 일시정지. 사물함·풀숲·히든방에선 안 보여요.</p>
+<p>키보드: 방향키·WASD 이동, Shift 달리기, E 조사·말 걸기, 스페이스 미끼, Q 슬리퍼, Tab(누르는 동안) 목표 보기, P·Esc 일시정지. 사물함·풀숲·히든방에선 안 보여요.</p>
 </main>
 <script>
 const T=16,W=32,H=20,$=id=>document.getElementById(id);
@@ -869,8 +869,14 @@ function goalText(){
   if(!hasKey)return '이 층의 히든방에서 열쇠 찾기'+snackNeed;
   return (floor>1?'엘리베이터를 타고 내려가기':'교문으로 나가기')+snackNeed;
 }
-function toggleGoal(){if(state!=='play'&&!showGoal)return;showGoal=!showGoal;$('goalbtn').setAttribute('aria-pressed',showGoal)}
-$('goalbtn').onclick=()=>{toggleGoal();$('goalbtn').blur()};
+// 누르고 있는 동안만 보인다
+function holdGoal(on){showGoal=on&&state==='play';$('goalbtn').setAttribute('aria-pressed',showGoal)}
+{const b=$('goalbtn');b.style.touchAction='none';
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}holdGoal(true)});
+  for(const n of['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(n,()=>holdGoal(false));
+  b.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopPropagation();holdGoal(true)}});
+  b.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();holdGoal(false)}});
+  addEventListener('keyup',e=>{if(e.code==='Tab')holdGoal(false)});addEventListener('blur',()=>holdGoal(false));}
 let lib={code:'',order:[],input:'',open:false,away:true,msg:0};
 const libHint=()=>{const c=['?','?','?'];lib.order.slice(0,frags).forEach(i=>c[i]=lib.code[i]);return c.join(' ')};
 function newLib(){lib={code:String(100+Math.random()*900|0),order:[0,1,2].sort(()=>Math.random()-.5),input:'',open:false,away:true,msg:0};paintLib()}
@@ -1683,7 +1689,7 @@ addEventListener('keydown',e=>{
   if(paused&&(e.code==='Space'||e.code==='Enter'))return;
   if(state==='ready'&&e.code!=='Space'&&e.code!=='KeyE')return;
   if(km[e.code]){if(km[e.code]==='run')setRun(true);else keys[km[e.code]]=true;e.preventDefault()}
-  if(e.code==='Tab'&&(state==='play'||showGoal)&&!paused){e.preventDefault();if(!e.repeat)toggleGoal();return}
+  if(e.code==='Tab'&&(state==='play'||showGoal)&&!paused){e.preventDefault();holdGoal(true);return}
   if(e.code==='KeyG'&&state==='play'){e.preventDefault();if(!e.repeat)sip();return}
   if(e.code==='KeyF'&&state==='play'){e.preventDefault();hangUp();return}
   if(e.code==='KeyE'&&state==='play'&&near()){e.preventDefault();if(!e.repeat)act=true;return}
