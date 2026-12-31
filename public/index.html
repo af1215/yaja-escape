@@ -140,6 +140,9 @@ canvas#c{transition:transform .4s}
 .pinchip{border:1px solid var(--chalk);border-radius:5px;color:#241a05;background:var(--chalk);font-size:17px;letter-spacing:.04em}
 #atmhint{padding:4px 14px}
 #phone{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:3;white-space:nowrap;background:#c4443f;color:#fff;border-color:#ffd866;font-size:15px;padding:8px 16px;touch-action:manipulation;animation:ring .25s linear infinite alternate}
+#goal{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:5;width:min(280px,82%);background:rgba(6,9,26,.82);border:2px solid var(--chalk);border-radius:10px;padding:10px 14px;text-align:center;pointer-events:none}
+#goal b{color:var(--chalk);font-weight:400}
+#goal p{color:var(--fg);font-size:15px;white-space:pre-line;margin-top:4px}
 #libpad{position:absolute;left:0;right:0;bottom:0;z-index:4;background:rgba(6,9,26,.55);padding:6px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:5px}
 #libin{font-size:22px;letter-spacing:.3em;color:var(--chalk)}
 #libkeys{display:grid;grid-template-columns:repeat(6,44px);gap:5px}
@@ -153,12 +156,13 @@ canvas#c{transition:transform .4s}
 @media (prefers-reduced-motion:reduce){#die.roll{animation:none}.doors i{transition:none}}
 </style>
 <main>
-<header><h1>야자 탈출</h1><span><button id="pause" aria-pressed="false">일시정지</button> <button id="mute" aria-pressed="false">소리 켜짐</button></span></header>
+<header><h1>야자 탈출</h1><span><button id="goalbtn" aria-pressed="false" title="Tab">🎯 목표</button> <button id="pause" aria-pressed="false">일시정지</button> <button id="mute" aria-pressed="false">소리 켜짐</button></span></header>
 <div class="stage">
 <canvas id="c" width="768" height="480" aria-label="게임 화면"></canvas>
 <div id="bubbles" aria-live="polite"></div>
 <button id="phone" hidden></button>
 <button id="sip" hidden></button>
+<div id="goal" role="status" hidden><b>🎯 목표</b><p id="goaltext"></p></div>
 <div id="libpad" hidden><div class="num" id="libin" aria-live="polite"></div><div id="libkeys"></div></div>
 <div class="hud"><span class="chip num" id="floor"></span><span class="chip" id="key"></span><span class="chip" id="friend"></span><span class="chip" id="time"></span><span class="chip" id="fear" hidden></span><span class="chip num pinchip" id="pinchip" hidden></span></div>
 <div class="meter" id="meter"><i id="fill"></i></div>
@@ -231,7 +235,7 @@ canvas#c{transition:transform .4s}
 <div id="stick" aria-label="이동 조이스틱"><div id="knob"></div></div>
 <div class="acts"><button id="bait">미끼<br>던지기</button><button id="shut" hidden>문<br>닫기</button><button id="use" hidden>조사<br>(E)</button><button id="slip">슬리퍼</button><button id="run" aria-pressed="false">달리기</button></div>
 </div>
-<p>키보드: 방향키·WASD 이동, Shift 달리기, E 조사·말 걸기, 스페이스 미끼, Q 슬리퍼, P·Esc 일시정지. 사물함·풀숲·히든방에선 안 보여요.</p>
+<p>키보드: 방향키·WASD 이동, Shift 달리기, E 조사·말 걸기, 스페이스 미끼, Q 슬리퍼, Tab 목표 보기, P·Esc 일시정지. 사물함·풀숲·히든방에선 안 보여요.</p>
 </main>
 <script>
 const T=16,W=32,H=20,$=id=>document.getElementById(id);
@@ -478,7 +482,7 @@ const mk=(name,pts,sp)=>({name,pts:pts.map(([x,y])=>({x,y})),x:pts[0][0],y:pts[0
 function load(f,door){
   resetPhone();
   after=null;atm=null;$('atm').hidden=true;
-  floor=f;noise=0;chaseT=0;beam=null;heard=false;pulse=0;pa=f>0&&f<5&&Math.random()<.5?12+Math.random()*20:0;stage='office';carry=null;sorted=0;boxes=[];sortS=null;called=false;if(f===0)stage=oldp()?'office':'lib';build(f);fear=0;ghost=null;ghostT=5+Math.random()*4;scare=0;whisperT=0;found=false;rfound=false;onRift=false;hasKey=false;trail=[];meter=0;say=null;
+  floor=f;showGoal=false;$('goalbtn').setAttribute('aria-pressed','false');noise=0;chaseT=0;beam=null;heard=false;pulse=0;pa=f>0&&f<5&&Math.random()<.5?12+Math.random()*20:0;stage='office';carry=null;sorted=0;boxes=[];sortS=null;called=false;if(f===0)stage=oldp()?'office':'lib';build(f);fear=0;ghost=null;ghostT=5+Math.random()*4;scare=0;whisperT=0;found=false;rfound=false;onRift=false;hasKey=false;trail=[];meter=0;say=null;
   const left=f===0||arriveLeft(f);outs=0;inv=0;frags=0;flash=0;took=[];cloned=false;
   const p=f===5?{x:3.5,y:17.5}:{x:left?1.5:30.5,y:9.5};
   me={...p,a:left?0:Math.PI};
@@ -844,6 +848,29 @@ function blindAI(t,dt,moving,running){
 }
 // 서고 자물쇠: 책 3권에 번호가 한 자리씩. 입력하는 동안에도 종이는 움직인다
 const LOCK={x:29.5,y:10};
+let showGoal=false;
+function goalText(){
+  if(floor<=-6&&run4){const[a,b]=cur().hud(run4);return b+'\n('+a+')'}
+  if(floor===-5&&shop){const left=SHOP.filter(k=>!shop.has[k]).length;return shop.paid?'문으로 나가기':left?'매점에서 장보기 ('+left+'개 남음)':'계산하기'}
+  if(floor===-4)return 'PC방까지 걸어가기\n(민수가 기다리는 중)';
+  if(floor===-3&&home){const h=home.has;return h.phone&&h.shoes?'들키지 말고 집에서 나가기':'챙기기: '+[!h.phone&&'폰',!h.shoes&&'신발'].filter(Boolean).join(', ')}
+  if(floor===-2)return map.some(r=>r.includes('O'))?'교장 도장 챙기기':'아래쪽 문으로 나가기';
+  if(floor===-1){
+    if(stage!=='sort')return '책상 앞의 행정실장에게 다가가기';
+    if(oldb())return '상자를 같은 이름 보관함에 넣기 ('+sorted+'/10)\n행정실장이 오면 문 닫기';
+    if(sortS)return '우편실 '+(sortS.room+1)+'/4\n단말기로 큰 문 닫기 → 상자 분류 '+sorted+'/'+MAIL[sortS.room].n+' → 윗문으로';
+  }
+  if(floor===0){
+    if(oldp())return hasKey?'비상구로 나가기':'열쇠 조각 모으기 ('+frags+'/5)';
+    if(stage==='chase')return '끝의 셔터까지 달리기!\n빨간 칸은 피하기';
+    return frags<3?'책 '+(3-frags)+'권 더 찾기\n번호: '+libHint():'오른쪽 자물쇠 문에 '+libHint()+' 입력';
+  }
+  const snackNeed=mode==='snack'&&snack?'\n삼각김밥도 먹어야 해요':'';
+  if(!hasKey)return '이 층의 히든방에서 열쇠 찾기'+snackNeed;
+  return (floor>1?'엘리베이터를 타고 내려가기':'교문으로 나가기')+snackNeed;
+}
+function toggleGoal(){if(state!=='play'&&!showGoal)return;showGoal=!showGoal;$('goalbtn').setAttribute('aria-pressed',showGoal)}
+$('goalbtn').onclick=()=>{toggleGoal();$('goalbtn').blur()};
 let lib={code:'',order:[],input:'',open:false,away:true,msg:0};
 const libHint=()=>{const c=['?','?','?'];lib.order.slice(0,frags).forEach(i=>c[i]=lib.code[i]);return c.join(' ')};
 function newLib(){lib={code:String(100+Math.random()*900|0),order:[0,1,2].sort(()=>Math.random()-.5),input:'',open:false,away:true,msg:0};paintLib()}
@@ -1539,6 +1566,7 @@ function loop(now){
   if(floor===-5&&shop){const n=SHOP.filter(k=>shop.has[k]).length;$('floor').textContent=D.n+' 매점';$('key').textContent=shop.paid?'문으로!':n===4?'계산하기':'장보기 '+n+'/4';$('key').classList.toggle('on',n===4);
     $('friend').textContent='소음 '+Math.round(shop.noise*100)+'%';$('friend').style.color=shop.noise>.65?'var(--bad)':''}
   if(floor<=-6&&run4)stageHud();
+  {const on=showGoal&&state==='play'&&!cine&&!paused;$('goal').hidden=!on;if(on){const t=goalText();if($('goaltext').textContent!==t)$('goaltext').textContent=t}}
   {const n=near();$('use').hidden=!n||touch||n.portal!==undefined;if(n)$('use').innerHTML=n.text+'<br>(E)'}
   if(M.god)$('floor').textContent+=' · 🛡무적';
   if(palName!=='민수')for(const id of['friend','msg','modedesc','modnote']){const x=$(id);if(x.textContent.includes('민수'))x.textContent=palText(x.textContent)}
@@ -1655,6 +1683,7 @@ addEventListener('keydown',e=>{
   if(paused&&(e.code==='Space'||e.code==='Enter'))return;
   if(state==='ready'&&e.code!=='Space'&&e.code!=='KeyE')return;
   if(km[e.code]){if(km[e.code]==='run')setRun(true);else keys[km[e.code]]=true;e.preventDefault()}
+  if(e.code==='Tab'&&(state==='play'||showGoal)&&!paused){e.preventDefault();if(!e.repeat)toggleGoal();return}
   if(e.code==='KeyG'&&state==='play'){e.preventDefault();if(!e.repeat)sip();return}
   if(e.code==='KeyF'&&state==='play'){e.preventDefault();hangUp();return}
   if(e.code==='KeyE'&&state==='play'&&near()){e.preventDefault();if(!e.repeat)act=true;return}
