@@ -255,7 +255,7 @@ let prankA='',prankB='';
 function prank(a,b){prankA=a;prankB=b;gag=3.2;letGo();setRun(false);$('prankt').textContent=a;$('prank').hidden=false}
 function unprank(){gag=0;fooled={};dodge=0;$('prank').hidden=true;$('resume').style.transform='';$('resume').textContent='계속하기'}
 const bark=(t,k)=>{const set=M.fool?FOOL:BARK;t.bark=set[k][Math.random()*set[k].length|0];t.barkT=1.6};
-const ACH=[['hush','숨소리도 안 냈다','서고에서 한 번도 안 들키고 탈출'],['chase','술래잡기 챔피언','종이에게 한 번도 안 맞고 탈출'],['bag','비밀 금고','드링크 든 서류가방을 균열에 맡기기'],['friend','의리','민수와 함께 탈출'],['ghost','유령','한 번도 안 걸리고 탈출'],['snack','간식왕','간식 4개 이상 먹고 탈출'],['bare','맨발 투혼','하드 이상 클리어'],['legend','전설','불가능 클리어'],['park','박종 돌파','지하에서 탈출'],['sort','우수 근로학생','지하실 상자 분류 완료'],['star','별 보는 밤','옥상에서 별 관측'],['home','몰래 외출','챕터 2 탈출'],['store','단골','번외편 매점 성공'],['pc','뒷문의 달인','PC방 탈출'],['trip','라면 배달왕','수학여행의 밤 성공'],['hagwon','프로 땡땡이','학원 탈출'],['exam','시험 전날','최종장 클리어'],['rpg','우람한 졸업','번외편 RPG-7 클리어']];
+const ACH=[['docs','내부 고발','연구실 서류를 빼내기'],['hush','숨소리도 안 냈다','서고에서 한 번도 안 들키고 탈출'],['chase','술래잡기 챔피언','종이에게 한 번도 안 맞고 탈출'],['bag','비밀 금고','드링크 든 서류가방을 균열에 맡기기'],['friend','의리','민수와 함께 탈출'],['ghost','유령','한 번도 안 걸리고 탈출'],['snack','간식왕','간식 4개 이상 먹고 탈출'],['bare','맨발 투혼','하드 이상 클리어'],['legend','전설','불가능 클리어'],['park','박종 돌파','지하에서 탈출'],['sort','우수 근로학생','지하실 상자 분류 완료'],['star','별 보는 밤','옥상에서 별 관측'],['home','몰래 외출','챕터 2 탈출'],['store','단골','번외편 매점 성공'],['pc','뒷문의 달인','PC방 탈출'],['trip','라면 배달왕','수학여행의 밤 성공'],['hagwon','프로 땡땡이','학원 탈출'],['exam','시험 전날','최종장 클리어'],['rpg','우람한 졸업','번외편 RPG-7 클리어']];
 let outs=0,inv=0,frags=0,flash=0,pa=0,took=[],cloned=false;
 let noise=0,chaseT=0,beam=null,heard=false,beatT=0,pulse=0;
 const newPj=()=>floor===0&&!oldp();
@@ -342,9 +342,10 @@ function build(f){
         map[14][18]='T';
         DEPOT.forEach(([x,y],i)=>map[y][x]=String(i+1));
       }
+    }else if(stage==='lab'){buildLab()
     }else{ // 교장실: 큰 책상과 진열장
       rect(13,8,6,2,'D');[4,8,22,26].forEach(x=>{rect(x,2,2,1,'D');rect(x,14,2,1,'D')});rect(1,6,3,1,'#');rect(28,6,3,1,'#');
-      [[2,2],[29,2],[2,16],[29,16]].forEach(([x,y])=>map[y][x]='L');map[5][16]='O';map[18][15]=map[18][16]='U';
+      [[2,2],[29,2],[2,16],[29,16]].forEach(([x,y])=>map[y][x]='L');map[5][16]='O';rect(15,1,2,2,'#'); // 초상화가 걸린 기둥map[18][15]=map[18][16]='U';
     }
     return;
   }
@@ -498,6 +499,7 @@ function load(f,door){
   ]:f===0?[Object.assign(mk('박종',[[28.5,9.5],[21.5,2.5],[3.5,2.5],[3.5,17.5],[21.5,17.5]],2.4),{pj:true,flashT:5})]:f===-1?[Object.assign(mk('행정실장',[[16,7.3]],0),{hq:true,a:1.57,idle:true})]
    :f===-2?[mk('교장',[[6.5,11.5],[25.5,11.5],[25.5,4.5],[6.5,4.5]],2.2)]:f<0?[]:FLOORS[f].t.map(a=>mk(...a));
   if(f===0&&!oldp())stacksLoad();
+  if(f===-2){slip=Math.max(1,slip);lab={phase:'off',docs:0,t:0,items:[]}}
   if(f<0){me={x:15.5,y:f===-1?14.5:16.5,a:-1.57};if(f===-1)snack=null;pal.x=pal.y=-9;if(pal.mode==='follow')pal.mode='wait'}
   if(mode==='doll'&&f>0){const open=[];map.forEach((r,y)=>r.forEach((c,x)=>{if(c==='.'&&dist({x:x+.5,y:y+.5},me)>12&&path(me,{x:x+.5,y:y+.5},true).length)open.push([x+.5,y+.5])}));
     for(let i=0;i<2&&open.length;i++)teachers.push(Object.assign(mk('마네킹',[open[Math.random()*open.length|0]],0),{mq:true}))}
@@ -577,6 +579,61 @@ function tvShot(scene){return timed(t=>{
   if(t%1.2<.7)C(X+6,Y+6,4,4,'#d8473f');C(172,128,6,3,'#62b86a');
 })}
 const pupil=(x,y)=>guy(x,y,1.3,ME,'happy');
+// ---- 교장실 뒤 비밀 연구실 ----
+const PORTRAIT={x:16,y:1.3};
+let lab={phase:'off',docs:0,t:0,items:[]};
+const inLab=()=>floor===-2&&stage==='lab';
+function buildLab(){
+  for(const y of[4,8,12])for(const x of[4,11,19,26])rect(x,y,3,1,'D');
+  [[1,1],[30,1],[9,6],[22,6],[1,10],[30,10],[9,14],[22,14],[1,18],[30,18]].forEach(([x,y])=>map[y][x]='L');
+}
+function openLab(){
+  state='cut';letGo();setRun(false);sfx('secret');
+  play([['','딱! 슬리퍼를 맞은 초상화가 떨어졌다.',()=>{C(0,0,200,150,'#2a0d12');C(70,100,62,46,'#5a3418');C(75,105,52,36,'#c8a878');guy(101,150,1.3,HEAD,'',1)}],
+    ['','초상화 뒤에… 계단? 교장실에 연구실이 있었어.',()=>{C(0,0,200,150,'#2a0d12');C(55,20,90,120,'#05040a');for(let i=0;i<6;i++)C(60+i*5,120-i*16,80-i*10,6,'#3a4a5a');guy(40,148,2.2,ME,'shock')}]],loadLab);
+}
+function loadLab(){
+  stage='lab';build(-2);dirty=true;teachers=[];snack=null;slipper=null;portals=[];
+  me={x:15.5,y:17.5,a:-1.57};state='play';
+  lab={phase:'search',docs:0,t:0,items:[[3.5,2.5],[28.5,6.5],[2.5,13.5],[24.5,16.5]].map(([x,y])=>({x,y,k:'doc'}))};
+  if(!loot.bag)lab.items.push({x:15.5,y:10.5,k:'bag'});
+  snap();say={text:loot.bag?'서류 4개를 서류가방에 담자':'서류를 담을 가방부터 찾자',t:2.6,at:me};
+}
+function labIntruder(){
+  state='cut';letGo();setRun(false);sfx('alert');shake=8;
+  play([['','서류를 전부 담았다. 그때, 계단에서 발소리가…',()=>{C(0,0,200,150,'#05070f');C(80,30,40,100,'#1a2030');guy(100,120,1.6,HEAD,'',1)}],
+    ['나','(교장이다. 캐비닛에 숨어!)',()=>{C(0,0,200,150,'#0a0e1c');guy(100,150,3,ME,'shock')}]],()=>{state='play';lab.phase='hide';lab.t=8});
+}
+function labTick(dt){
+  if(!inLab()||state!=='play')return;
+  const L=lab;
+  if(L.phase==='search'){
+    for(let i=L.items.length-1;i>=0;i--){const q=L.items[i];if(dist(me,q)>.7)continue;
+      if(q.k==='bag'){loot.bag=true;loot.bagF=0;L.items.splice(i,1);sfx('key');say={text:'낡은 서류가방을 찾았다',t:1.8,at:me}}
+      else if(!loot.bag){if(!say)say={text:'서류를 담을 가방이 필요해',t:1.5,at:me}}
+      else{L.items.splice(i,1);L.docs++;sfx('key');burst(q.x*T,q.y*T,'#f0ead8',20);say={text:['「야자 연장 계획서」','「감시 카메라 배치도」','「박종 안경 영수증」','「교장 비밀 장부」'][L.docs-1]+' 담음 '+L.docs+'/4',t:2,at:me}}}
+    if(L.docs>=4)labIntruder();
+  }else if(L.phase==='hide'){
+    if((L.t-=dt)<=0){L.phase='enter';sfx('door');shake=6;teachers=[Object.assign(mk('교장',[[15.5,18.5]],2.2),{lab:true,a:-1.57})];say={text:'…거기 누구 있나?',t:2,at:teachers[0]}}
+  }else if(L.phase==='enter'){
+    const t=teachers[0],inside=tile(me)==='L';
+    walk(t,me,2.6,dt);
+    if(dist(t,me)<1.8){
+      if(inside&&D.fill&&!M.god){L.phase='check';t.mode='chase';startRhythm(t)}
+      else if(inside||!D.fill||M.god){if(inside)L.phase='leave'}
+      else if(dist(t,me)<.8)end(false,'연구실에서 교장 선생님한테 들켰어요.')}
+  }else if(L.phase==='leave'){
+    const t=teachers[0];if(!t){L.phase='done';return}
+    t.mode='patrol';walk(t,{x:15.5,y:18.5},3,dt);
+    if(dist(t,{x:15.5,y:18.5})<.4){teachers=[];L.phase='done';sfx('safe');say={text:'갔다. 아래 문으로 나가자',t:2.2,at:me}}
+  }else if(L.phase==='done'&&me.y>18&&Math.abs(me.x-16)<1.5)finishLab();
+}
+function finishLab(){
+  state='cut';letGo();setRun(false);sfx('win');loot.docs=true;lab.phase='off';
+  const first=!tainted&&D.fill&&!got().includes('docs');if(first)try{localStorage.setItem('yaja-ach',JSON.stringify([...got(),'docs']))}catch(e){}
+  play([['','서류가방 안: "야간자율학습은 교장 선생님의 낮잠 시간을 위해 만들어졌음."',()=>{C(0,0,200,150,'#1c2418');C(50,20,100,110,'#f0ead8');for(let i=0;i<9;i++)C(60,32+i*10,60+(i*23)%20,3,'#3a3f52');C(112,104,26,18,'#c4443f')}],
+    ['나','…이거 들고 교문만 나가면 끝이다.'+(first?' 새 업적: 내부 고발':''),()=>{C(0,0,200,150,'#0a0e1c');guy(100,150,3,ME,'happy')}]],()=>{enter(1);say={text:'서류가방을 들고 교문으로!',t:2.5,at:me}});
+}
 // ---- 구버전 지하실 (모드) ----
 function startSortOld(){
   state='cut';letGo();setRun(false);sfx('alert');
@@ -784,6 +841,7 @@ function end(win,why){
     if(!tainted)try{const b=+localStorage.getItem('yaja-best-'+diff)||0;if(!b||time<b){localStorage.setItem('yaja-best-'+diff,sec);extra=' 최고 기록!'}else extra=' 최고 기록 '+b+'초'}catch(e){}
     $('msg').textContent=sec+'초 만에 '+(floor?'정문':'비상구')+' 통과.'+extra+(withPal?' 의리 보너스까지 챙겼어요.':baitUsed?' 민수는 반성문을 쓰는 중이에요.':'');
     $('start').textContent='처음부터 다시';
+    if(loot.docs&&floor===1)$('msg').textContent+=' 서류가방의 서류가 공개됐다. 내일부터 야자 폐지!';
     if(M.fool)$('title').textContent='야자 1시간 연장! …뻥';
     if(tainted)$('msg').textContent+=' (모드·수정자 플레이는 기록과 업적에서 빠져요)';
     if(D.fill&&!tainted){const pts=(spotted===0?2:spotted<3?1:0)+(time<150?2:time<240?1:0)+(snacks>=4?1:0);
@@ -854,7 +912,8 @@ function goalText(){
   if(floor===-5&&shop){const left=SHOP.filter(k=>!shop.has[k]).length;return shop.paid?'문으로 나가기':left?'매점에서 장보기 ('+left+'개 남음)':'계산하기'}
   if(floor===-4)return 'PC방까지 걸어가기\n(민수가 기다리는 중)';
   if(floor===-3&&home){const h=home.has;return h.phone&&h.shoes?'들키지 말고 집에서 나가기':'챙기기: '+[!h.phone&&'폰',!h.shoes&&'신발'].filter(Boolean).join(', ')}
-  if(floor===-2)return map.some(r=>r.includes('O'))?'교장 도장 챙기기':'아래쪽 문으로 나가기';
+  if(inLab())return lab.phase==='search'?(loot.bag?'서류를 서류가방에 담기 ('+lab.docs+'/4)':'서류가방 찾기'):lab.phase==='done'?'아래 문으로 나가기':'캐비닛에 숨기!';
+  if(floor===-2)return (map.some(r=>r.includes('O'))?'교장 도장 챙기기':'아래쪽 문으로 나가기')+'\n(비밀) 초상화에 슬리퍼를 던져 볼까?';
   if(floor===-1){
     if(stage!=='sort')return '책상 앞의 행정실장에게 다가가기';
     if(oldb())return '상자를 같은 이름 보관함에 넣기 ('+sorted+'/10)\n행정실장이 오면 문 닫기';
@@ -1006,6 +1065,7 @@ function update(dt){
   let dx=((keys.right?1:0)-(keys.left?1:0))*(M.mirror?-1:1),dy=(keys.down?1:0)-(keys.up?1:0);
   const moving=dx||dy,running=moving&&keys.run;
   if(moving){const l=Math.hypot(dx,dy),sp=(running?(floor===-1&&carry!==null?4:5.4):3.2)*speed()*(chaseT>0&&stage==='chase'?.6:1)*dt;me.a=Math.atan2(dy,dx);move(me,dx/l*sp,dy/l*sp)}
+  labTick(dt);if(state!=='play')return;
   const hidden=(floor>0?'LbVHSKNR':'LbVst').includes(tile(me))||acting(moving);
   if(pal.mode==='follow'){
     const last=trail[trail.length-1];if(!last||dist(last,me)>.3)trail.push({x:me.x,y:me.y});
@@ -1016,6 +1076,7 @@ function update(dt){
   boost=Math.max(0,boost-dt);inv=Math.max(0,inv-dt);
   if(snack&&dist(me,snack)<.7){snack=null;snacks++;boost=5;meter=0;fear=Math.max(0,fear-40);say={text:'삼각김밥! 5초 동안 빨라져요',t:1.8,at:me}}
   if(slipper){const q=slipper,x=q.x+q.vx*dt,y=q.y+q.vy*dt;q.d+=14*dt;
+    if(floor===-2&&stage==='office'&&Math.abs(x-PORTRAIT.x)<1.2&&y<3.8){slipper=null;burst(x*T,3*T,'#ffd866',20);openLab();return}
     if(q.d<6&&!solid(x|0,y|0)){q.x=x;q.y=y}else{slipper=null;sfx('tick');burst(q.x*T,q.y*T,'#ffffff',12);
       teachers.forEach(t=>{if(t.sleep)return;if(t.hq){if(dist(t,q)<2.5)t.hold=2;return}if(!t.boss&&!t.mq&&t.mode!=='chase'&&t.mode!=='bait'&&dist(t,q)<9){t.mode='look';t.goal={x:(q.x|0)+.5,y:(q.y|0)+.5};t.wait=0;t.hold=0;bark(t,'look')}})}}
   // 쫓기는 중에 사물함에 들어가 숨으면 문을 사이에 둔 버티기가 시작된다
@@ -1059,6 +1120,7 @@ function update(dt){
     if(t.boss&&t.mode!=='bait'){t.mode='chase';if(!hidden)t.goal={x:me.x,y:me.y};walk(t,t.goal,2.7,dt);
       if(D.fill&&!M.god&&!hidden&&dist(t,me)<.7){end(false,'교장 선생님한테 잡혔어요.');return}continue}
     if(newPj()&&t===teachers[0])heartbeat(dt);
+    if(t.lab)continue;
     if(t.blind){blindAI(t,dt,moving,running);if(state!=='play')return;continue}
     if(t.chaser){const n=teachers;chaseAI(t,dt);if(state!=='play'||teachers!==n)return;continue}
     if(t.pj&&t.mode!=='bait'){
@@ -1437,6 +1499,9 @@ function draw(dt,now){
   g.globalAlpha=hid?.45:1;sprite(me,mode==='fake'?{shirt:'#1e1e28',light:'#555',pants:'#15151d',hair:'#e6e6e6',tie:'#d8b13a',glasses:1}:{...ME,light:'rgba(255,255,255,.35)'});g.globalAlpha=1;
   teachers.forEach(t=>{if(!t.pj&&!t.hq)return teacher(t);g.save();g.translate(t.x*T,t.y*T);g.scale(1.5,1.5);g.translate(-t.x*T,-t.y*T);teacher(t);g.restore()});
   if(floor===-3)drawHouse(now);
+  if(floor===-2&&stage==='office'){const x=15*T,y=2*T+1;P(x,y,32,14,'#d8b13a');P(x+2,y+2,28,10,'#3a2418');P(x+12,y+3,8,7,'#e8b890');P(x+12,y+3,8,2,'#3a3f52');P(x+13,y+6,2,1,'#111');P(x+17,y+6,2,1,'#111')}
+  if(inLab()){prop('door',16*T,18*T-7);for(const q of lab.items){const x=q.x*T,y=q.y*T+Math.sin(performance.now()/260+q.x)*1.5;
+    if(q.k==='bag')prop('briefcase',x,y);else{P(x-5,y-6,10,12,'#f0ead8');for(let k=0;k<4;k++)P(x-3,y-4+k*3,6,1,'#5a6270');P(x+2,y+2,3,3,'#c4443f')}}}
   if(found)for(const q of lootAt){const x=q.x*T,y=q.y*T+Math.sin(performance.now()/260+q.x)*1.5;prop(q.k==='bag'?'briefcase':q.k,x,y)}
   if(floor===-1&&stage==='office'){ // 고개가 따라오는 석상 넷
     for(const[x,y]of STATUES){P(x*T-7,y*T+4,14,5,'#4a4f62');sprite({x,y,a:Math.atan2(me.y-y,me.x-x)},DOLL)}}
@@ -1566,6 +1631,7 @@ function loop(now){
   {const b=$('sip');b.hidden=!((loot.bag||loot.drink)&&state==='play'&&!cine&&!paused&&floor>=-1&&floor<=5);
    if(!b.hidden){b.disabled=!loot.drink;const t=loot.drink?(loot.bag?'💼':'')+'🥤 마시기'+(touch?'':' (G)'):'💼 빈 서류가방';if(b.textContent!==t)b.textContent=t}}
   {const ph=$('phone');ph.hidden=!(ringT>0&&state==='play'&&!cine&&!paused);if(!ph.hidden)ph.textContent='📞 엄마 전화! 끊기'+(touch?'':' (F)')+' '+Math.ceil(ringT)}
+  if(inLab()){$('floor').textContent=D.n+' 비밀 연구실';$('key').textContent=lab.phase==='search'?'서류 '+lab.docs+'/4':lab.phase==='hide'?'숨어! '+Math.ceil(lab.t)+'초':lab.phase==='done'?'문으로!':'조용히…';$('key').classList.toggle('on',lab.phase!=='search')}
   if(floor===-4){$('floor').textContent=D.n+' 길거리';$('key').textContent='PC방까지 '+Math.ceil(dist(me,{x:29,y:18}))+'칸';$('key').classList.remove('on');$('friend').textContent='민수가 기다리는 중'}
   if(floor===-3&&home){const h=home;$('floor').textContent=D.n+' 우리 집';$('key').textContent='폰 '+(h.has.phone?'✔':'✘')+' · 신발 '+(h.has.shoes?'✔':'✘');$('key').classList.toggle('on',!!(h.has.phone&&h.has.shoes));
     $('friend').textContent='소음 '+Math.round(h.noise*100)+'%'+(h.has.gum?' · 개껌':'')+(h.has.ice?' · 아이스크림':'');$('friend').style.color=h.noise>.65?'var(--bad)':''}else $('friend').style.color='';
@@ -2922,6 +2988,7 @@ for(const[n,fn]of[
   ['서류가방 받기',()=>{tainted=true;loot.bag=true;loot.bagF=0;setPause(false);say={text:'디버그: 서류가방 획득',t:1.5,at:me}}],
   ['드링크 방',()=>dbgRoom('drink')],
   ['가방 방',()=>dbgRoom('bag')],
+  ['연구실',()=>{jump(-2);cine&&cine.close();wake();setPause(false);state='play';loadLab()}],
   ['종이 추격전',()=>{jump(0);if(!oldp())startChase(false)}],
   ['균열 열기',()=>{tainted=true;if(floor>=1&&floor<=5){wake();setPause(false)}else dbgFloor(5);openRift()}],
   ['교육 영상',()=>{const keep=loot;wake();setPause(false);chap=1;clear();closeRhythm();unprank();for(const id of['over','lock'])$(id).hidden=true;$('doors').classList.remove('shut');tainted=true;save=fresh();loot=keep;load(-1,false);state='play';snap();startSort()}]
@@ -2945,6 +3012,7 @@ function tap(lane){
 }
 function endRhythm(ok){
   const t=rg.who;closeRhythm();state='play';
+  if(ok&&inLab()){lab.phase='leave';meter=0;sfx('safe');say={text:'…아무도 없군. 살았다',t:2,at:me};return}
   if(ok){ // 포기하고 돌아간다
     meter=0;sfx('safe');say={text:'…갔나 봐. 살았다!',t:2,at:me};
     for(const q of teachers){if(q.mode!=='chase'||q.boss)continue;const far=q.pts.reduce((a,b)=>dist(b,me)>dist(a,me)?b:a);
